@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquidity Planning · FPA AI</title>
+<meta name="description" content="FPA AI — Liquidity Planning. Predict liquidity, prevent shortfalls and make smarter funding decisions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/liquidity.css">
+<link rel="stylesheet" href="assets/css/studio.css">
+<link rel="stylesheet" href="../assets/css/watermark.css">
+</head>
+<body>
+<header class="studio-top" id="studioTop"></header>
+<div class="studio-context" id="studioContext"></div>
+<div class="app">
+  <div class="main">
+
+    <main class="page">
+
+      <!-- ==================================================== DASHBOARD === -->
+      <section class="view" id="view-dashboard">
+        <div class="page-head">
+          <div>
+            <div class="page-head-title">
+              <h1 class="page-title">Liquidity Overview</h1>
+              <span class="badge neutral" id="scopeChip">All entities</span>
+            </div>
+            <p class="page-sub">Predict liquidity, prevent shortfalls and make smarter funding decisions ·
+              <span id="asOfLabel">as at —</span></p>
+          </div>
+          <div class="page-head-actions">
+            <button class="btn sm" id="dashExport"></button>
+            <button class="btn sm" id="dashReport"></button>
+          </div>
+        </div>
+
+        <div class="position-panel mt-8" id="positionPanel">
+          <div class="pp-head">
+            <div>
+              <div class="pp-title">Liquidity position</div>
+              <div class="pp-sub">Available resources versus the policy floor, in reporting currency</div>
+            </div>
+            <div class="pp-status" id="positionStatus"></div>
+          </div>
+          <div class="pp-metrics" id="kpiGrid"></div>
+        </div>
+
+        <div class="card mt-16">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Liquidity trend</div>
+              <div class="card-sub">Available cash, committed facilities and the policy floor</div>
+            </div>
+            <div class="card-actions">
+              <div class="seg sm" id="trendRange">
+                <button data-range="30">30 days</button>
+                <button data-range="60">60 days</button>
+                <button class="active" data-range="90">90 days</button>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chart-legend" id="trendLegend"></div>
+            <div class="chart-box chart-340"><canvas id="trendChart"></canvas></div>
+            <div id="trendNote" class="chart-foot"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-3-2 mt-16">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Cash inflows vs outflows</div>
+                <div class="card-sub">Driver view of collections and payment obligations</div>
+              </div>
+              <div class="card-actions">
+                <div class="seg sm" id="flowRange">
+                  <button class="active" data-mode="weekly">Weekly</button>
+                  <button data-mode="monthly">Monthly</button>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-legend" id="flowLegend"></div>
+              <div class="chart-box chart-320"><canvas id="flowChart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Liquidity distribution</div>
+                <div class="card-sub">Where the cash sits today</div>
+              </div>
+              <div class="card-actions">
+                <div class="seg sm" id="distMode">
+                  <button class="active" data-mode="bank">Bank</button>
+                  <button data-mode="entity">Entity</button>
+                  <button data-mode="currency">Currency</button>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="donut-wrap">
+                <div class="donut-box"><canvas id="distChart"></canvas></div>
+                <div class="donut-legend" id="distLegend"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-16" id="healthCard">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Liquidity health</div>
+              <div class="card-sub">Position vs policy, headroom and forward runway</div>
+            </div>
+            <div class="card-actions" id="healthStatus"></div>
+          </div>
+          <div class="card-body">
+            <div class="health-grid" id="healthGrid"></div>
+            <div class="ai-note" id="healthNote"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================== FORECAST === -->
+      <section class="view hide" id="view-forecast">
+        <div class="page-head">
+          <div>
+            <div class="page-head-title">
+              <h1 class="page-title">13-Week Liquidity Forecast</h1>
+              <span class="badge neutral" id="fcScenarioChip">Base case</span>
+            </div>
+            <p class="page-sub">Weekly closing cash against the minimum operating threshold, with editable driver assumptions.</p>
+          </div>
+          <div class="page-head-actions">
+            <button class="btn sm" id="fcReset"></button>
+            <button class="btn sm" id="fcExport"></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Projected closing cash</div>
+              <div class="card-sub">Weeks where cash falls below the threshold are marked</div>
+            </div>
+            <div class="card-actions"><span class="badge neutral" id="fcBreachChip">—</span></div>
+          </div>
+          <div class="card-body">
+            <div class="chart-legend" id="fcLegend"></div>
+            <div class="chart-box chart-320"><canvas id="fcChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid grid-2 mt-16">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Forecast assumptions</div>
+                <div class="card-sub">Applied to every projection in this workspace</div>
+              </div>
+            </div>
+            <div class="card-body" id="assumptionBody"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">What-if simulator</div>
+                <div class="card-sub">Stress the plan without touching the base case</div>
+              </div>
+              <div class="card-actions"><span class="badge neutral" id="simChip">Not applied</span></div>
+            </div>
+            <div class="card-body">
+              <div id="simControls"></div>
+              <div class="sim-compare" id="simCompare"></div>
+              <div class="row gap-8 mt-12">
+                <button class="btn sm" id="simReset">Clear</button>
+                <button class="btn sm primary ml-auto" id="simApply">Apply scenario</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-16">
+          <div class="card-head">
+            <div class="card-title">Weekly forecast</div>
+            <div class="card-actions"><span class="tiny muted" id="fcTableNote"></span></div>
+          </div>
+          <div class="table-wrap">
+            <table class="data compact" id="fcTable">
+              <thead>
+                <tr>
+                  <th>Week</th>
+                  <th class="num">Opening cash</th>
+                  <th class="num">Inflows</th>
+                  <th class="num">Outflows</th>
+                  <th class="num">Net movement</th>
+                  <th class="num">Closing cash</th>
+                  <th class="num">Threshold</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="fcBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ========================================================= RISK === -->
+      <section class="view hide" id="view-risk">
+        <div class="page-head">
+          <div>
+            <div class="page-head-title">
+              <h1 class="page-title">Risk &amp; Alerts</h1>
+              <span class="badge neutral" id="riskChip">—</span>
+            </div>
+            <p class="page-sub">Early warning of liquidity events, ranked by financial impact and expected date.</p>
+          </div>
+          <div class="page-head-actions">
+            <button class="btn sm" id="riskExport"></button>
+            <button class="btn sm primary" id="riskPolicy"></button>
+          </div>
+        </div>
+
+        <div class="grid grid-3-2">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Upcoming liquidity calendar</div>
+              <div class="card-actions"><span class="badge neutral">Next 6 weeks</span></div>
+            </div>
+            <div class="card-body">
+              <div class="cal-strip" id="riskCalendar"></div>
+              <div class="cal-legend">
+                <span><i class="cal-dot red"></i>Critical</span>
+                <span><i class="cal-dot amber"></i>Watch</span>
+                <span><i class="cal-dot blue"></i>Obligation</span>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">Alert summary</div></div>
+            <div class="card-body" id="riskSummary"></div>
+          </div>
+        </div>
+
+        <div class="alert-list mt-16" id="alertList"></div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ============================================================ COPILOT === -->
+<aside class="copilot hide" id="copilot" aria-label="FPA AI copilot">
+  <div class="cp-head">
+    <div class="cp-mark" id="cpMark"></div>
+    <div>
+      <div class="cp-title">FPA-AI Bot</div>
+      <div class="cp-sub"><span class="live-dot"></span> Liquidity planning assistant</div>
+    </div>
+    <button class="icon-btn cp-new ml-auto" id="cpNew" aria-label="New conversation" data-tip="New conversation"></button>
+    <button class="icon-btn" id="cpClose" aria-label="Close copilot"></button>
+  </div>
+  <div class="cp-body" id="cpBody"></div>
+  <div class="cp-suggest" id="cpSuggest"></div>
+  <form class="cp-input-row" id="cpForm">
+    <input id="cpInput" type="text" placeholder="Ask about liquidity, shortfalls, payroll…" autocomplete="off">
+    <button class="cp-send" id="cpSend" type="submit" aria-label="Send"></button>
+  </form>
+  <div class="cp-foot">Deterministic answers computed from the workspace dataset — no external model is connected.</div>
+</aside>
+
+<button class="copilot-fab" id="copilotFab"></button>
+<div id="overlayRoot"></div>
+<div class="toast-stack" id="toastStack"></div>
+
+<script src="assets/vendor/chart.umd.min.js"></script>
+<script src="assets/vendor/lucide.min.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/calculations.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/dashboard.js"></script>
+<script src="assets/js/forecast.js"></script>
+<script src="assets/js/risk.js"></script>
+<script src="assets/js/copilot.js"></script>
+<script src="../assets/js/watermark.js"></script>
+</body>
+</html>
+
